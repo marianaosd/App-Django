@@ -1,0 +1,81 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agenda profissional | Desafila</title>
+  <link rel="stylesheet" href="{% static 'agenda/agenda.css' %}">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{% url 'agenda_profissional' %}"><span class="brand-icon" aria-hidden="true">+</span> Desafila</a>
+      <span class="topbar-label">Portal do profissional</span>
+    </div>
+  </header>
+  <nav class="tabs" aria-label="Navegação profissional">
+    <div class="tabs-inner">
+      <a class="tab active" href="{% url 'agenda_profissional' %}" aria-current="page">Agenda</a>
+    </div>
+  </nav>
+
+  <main class="page" id="conteudo">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Área profissional</p>
+        <h1>Agenda de consultas</h1>
+        {% if profissional %}
+          <p class="subtitle">{{ profissional.nome }} · {{ profissional.especialidade }}{% if profissional.registro_conselho %} · {{ profissional.registro_conselho }}{% endif %}</p>
+        {% else %}
+          <p class="subtitle">Nenhum profissional cadastrado.</p>
+        {% endif %}
+      </div>
+      <a class="admin-link" href="{% url 'admin:index' %}">Gerenciar dados</a>
+    </div>
+
+    <section class="agenda-card" aria-labelledby="data-titulo">
+      <div class="agenda-toolbar">
+        <div>
+          <p class="eyebrow">Consultas no banco de dados</p>
+          <h2 id="data-titulo">{{ data_selecionada|date:'l, d \d\e F \d\e Y'|capfirst }}</h2>
+        </div>
+        {% if data_selecionada == hoje %}<span class="today-badge">Hoje</span>{% endif %}
+      </div>
+
+      <div class="date-controls">
+        {% if data_anterior %}<a class="date-link" href="?data={{ data_anterior }}" aria-label="Dia anterior">← Anterior</a>{% endif %}
+        <a class="date-link" href="{% url 'agenda_profissional' %}">Hoje</a>
+        {% if data_proxima %}<a class="date-link" href="?data={{ data_proxima }}" aria-label="Próximo dia">Próximo →</a>{% endif %}
+      </div>
+      <form class="date-form" method="get" action="{% url 'agenda_profissional' %}">
+        <label for="data">Escolher data</label>
+        <input id="data" name="data" type="date" value="{{ data_selecionada|date:'Y-m-d' }}" required>
+        <button type="submit">Consultar</button>
+      </form>
+
+      <div class="agenda-content">
+        <p class="result-count">{{ consultas|length }} consulta{{ consultas|length|pluralize }} encontrada{{ consultas|length|pluralize }}</p>
+        {% if consultas %}
+          <ul class="consultation-list" aria-label="Consultas da data selecionada">
+            {% for consulta in consultas %}
+              <li class="consultation{% if consulta.status == 'Cancelado' %} cancelled{% endif %}">
+                <time datetime="{{ consulta.horario_inicio|time:'H:i' }}" class="consultation-time">{{ consulta.horario_inicio|time:'H:i' }}</time>
+                <span class="marker" aria-hidden="true"></span>
+                <div class="consultation-info">
+                  <strong>{{ consulta.paciente.nome }}</strong>
+                  <span>{{ consulta.clinica }}</span>
+                </div>
+                <span class="status">{{ consulta.get_status_display }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="empty-state">Nenhuma consulta agendada para este dia.</p>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+</body>
+</html>

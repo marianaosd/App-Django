@@ -1,0 +1,8 @@
+# Projeto PI usado apenas como referência, incluindo todas as subpastas.
+/saude-palma-mao/
+
+# Ambiente e arquivos gerados pelo Django.
+.venv/
+__pycache__/
+*.py[cod]
+/db.sqlite3
